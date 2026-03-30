@@ -1,0 +1,515 @@
+<% provide(:title, "Vocab Quiz") %>
+
+<div id="quiz-app">
+  <!-- Start Screen -->
+  <div id="start-screen" class="quiz-screen">
+    <div class="quiz-card">
+      <div class="quiz-icon">&#128218;</div>
+      <h1>Grade 7 Vocab Quiz</h1>
+      <p class="subtitle">Test your vocabulary skills with 10 questions!</p>
+      <ul class="rules">
+        <li>&#10003; 4 answer choices per question</li>
+        <li>&#10003; See the correct answer after each question</li>
+        <li>&#10003; Get your score at the end</li>
+      </ul>
+      <button id="start-btn" class="btn btn-start">Start Quiz</button>
+    </div>
+  </div>
+
+  <!-- Question Screen -->
+  <div id="question-screen" class="quiz-screen hidden">
+    <div class="quiz-card">
+      <div class="progress-bar-wrap">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+      <div class="question-meta">
+        <span id="question-counter">Question 1 of 10</span>
+        <span id="score-display">Score: 0</span>
+      </div>
+      <div id="word-display" class="word-display"></div>
+      <p class="question-prompt">What does this word mean?</p>
+      <div id="choices" class="choices-grid"></div>
+    </div>
+  </div>
+
+  <!-- Answer Screen -->
+  <div id="answer-screen" class="quiz-screen hidden">
+    <div class="quiz-card">
+      <div id="result-icon" class="result-icon"></div>
+      <div id="result-label" class="result-label"></div>
+      <div class="answer-word-display" id="answer-word"></div>
+      <div class="correct-answer-box">
+        <p class="correct-answer-label">Correct Answer:</p>
+        <p id="correct-def" class="correct-def"></p>
+      </div>
+      <div id="user-choice-row" class="user-choice-row"></div>
+      <button id="next-btn" class="btn btn-next">Next Question &#8594;</button>
+    </div>
+  </div>
+
+  <!-- Results Screen -->
+  <div id="results-screen" class="quiz-screen hidden">
+    <div class="quiz-card">
+      <div id="trophy-icon" class="trophy-icon"></div>
+      <h2 id="results-title">Quiz Complete!</h2>
+      <div class="score-circle">
+        <span id="final-score">0</span>
+        <span class="score-denom">/10</span>
+      </div>
+      <p id="results-message" class="results-message"></p>
+      <div id="results-breakdown" class="results-breakdown"></div>
+      <button id="restart-btn" class="btn btn-start">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  #quiz-app {
+    max-width: 640px;
+    margin: 30px auto;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  .quiz-screen { display: block; }
+  .quiz-screen.hidden { display: none; }
+
+  .quiz-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    padding: 40px 36px;
+    text-align: center;
+  }
+
+  .quiz-icon { font-size: 56px; margin-bottom: 12px; }
+  h1 { font-size: 28px; color: #2c3e50; margin: 0 0 8px; }
+  .subtitle { color: #7f8c8d; font-size: 16px; margin-bottom: 20px; }
+
+  .rules {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 28px;
+    text-align: left;
+    display: inline-block;
+  }
+  .rules li { padding: 5px 0; color: #34495e; font-size: 15px; }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 14px 36px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-start {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(102,126,234,0.4);
+  }
+  .btn-start:hover { box-shadow: 0 6px 18px rgba(102,126,234,0.5); }
+
+  .btn-next {
+    background: linear-gradient(135deg, #43b89c, #2ecc71);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(46,204,113,0.35);
+    margin-top: 20px;
+  }
+  .btn-next:hover { box-shadow: 0 6px 18px rgba(46,204,113,0.45); }
+
+  /* Progress */
+  .progress-bar-wrap {
+    background: #ecf0f1;
+    border-radius: 8px;
+    height: 8px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 8px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .question-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #95a5a6;
+    margin-bottom: 24px;
+    font-weight: 600;
+  }
+
+  .word-display {
+    font-size: 36px;
+    font-weight: 700;
+    color: #2c3e50;
+    background: #f0f3ff;
+    border-radius: 12px;
+    padding: 18px 24px;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  .question-prompt {
+    color: #7f8c8d;
+    font-size: 15px;
+    margin-bottom: 24px;
+  }
+
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .choice-btn {
+    background: #f8f9ff;
+    border: 2px solid #e0e6ff;
+    border-radius: 10px;
+    padding: 14px 12px;
+    font-size: 14px;
+    color: #2c3e50;
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.4;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: #667eea;
+    background: #eef0ff;
+    transform: translateY(-1px);
+  }
+  .choice-btn:disabled { cursor: default; }
+  .choice-btn.correct {
+    background: #e8faf2;
+    border-color: #2ecc71;
+    color: #1a7a46;
+    font-weight: 600;
+  }
+  .choice-btn.wrong {
+    background: #fdecea;
+    border-color: #e74c3c;
+    color: #922b21;
+  }
+  .choice-letter {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    background: #667eea;
+    color: #fff;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 22px;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .choice-btn.correct .choice-letter { background: #2ecc71; }
+  .choice-btn.wrong .choice-letter { background: #e74c3c; }
+
+  /* Answer screen */
+  .result-icon { font-size: 60px; margin-bottom: 8px; }
+  .result-label { font-size: 22px; font-weight: 700; margin-bottom: 16px; }
+  .result-label.correct-label { color: #27ae60; }
+  .result-label.wrong-label { color: #e74c3c; }
+
+  .answer-word-display {
+    font-size: 28px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 16px;
+  }
+
+  .correct-answer-box {
+    background: #e8faf2;
+    border: 2px solid #2ecc71;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    text-align: left;
+  }
+  .correct-answer-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #27ae60;
+    margin: 0 0 6px;
+    letter-spacing: 0.5px;
+  }
+  .correct-def { font-size: 15px; color: #2c3e50; margin: 0; line-height: 1.5; }
+
+  .user-choice-row {
+    font-size: 14px;
+    color: #7f8c8d;
+    margin-bottom: 4px;
+    min-height: 20px;
+  }
+
+  /* Results */
+  .trophy-icon { font-size: 64px; margin-bottom: 12px; }
+  h2 { font-size: 26px; color: #2c3e50; margin: 0 0 20px; }
+
+  .score-circle {
+    display: inline-flex;
+    align-items: baseline;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 20px rgba(102,126,234,0.4);
+  }
+  #final-score { font-size: 48px; font-weight: 800; color: #fff; }
+  .score-denom { font-size: 22px; color: rgba(255,255,255,0.75); font-weight: 600; margin-left: 2px; }
+
+  .results-message { font-size: 17px; color: #555; margin-bottom: 20px; }
+
+  .results-breakdown {
+    text-align: left;
+    max-height: 220px;
+    overflow-y: auto;
+    margin-bottom: 24px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 8px 0;
+  }
+  .breakdown-row {
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid #f5f5f5;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-icon { margin-right: 10px; font-size: 16px; }
+  .breakdown-word { font-weight: 700; color: #2c3e50; min-width: 110px; }
+  .breakdown-def { color: #7f8c8d; font-size: 13px; }
+</style>
+
+<script>
+(function() {
+  var WORDS = [
+    { word: "abrupt",       def: "Sudden and unexpected",                               distractors: ["Calm and gradual", "Loud and noisy", "Slow and steady"] },
+    { word: "abundant",     def: "Present in large quantities; more than enough",        distractors: ["Very rare or scarce", "Exactly the right amount", "Tiny and insignificant"] },
+    { word: "accumulate",   def: "To gather or collect over time",                       distractors: ["To scatter or spread out", "To destroy completely", "To hide in secret"] },
+    { word: "acknowledge",  def: "To recognize or admit the truth of something",         distractors: ["To refuse or reject firmly", "To forget on purpose", "To copy from someone"] },
+    { word: "advocate",     def: "To publicly support or recommend a cause",             distractors: ["To strongly oppose something", "To ignore an issue", "To delay a decision"] },
+    { word: "allegiance",   def: "Loyalty or commitment to a group or cause",            distractors: ["Hostility toward an enemy", "Confusion about one's identity", "A formal agreement between countries"] },
+    { word: "ambiguous",    def: "Having more than one possible meaning; unclear",       distractors: ["Perfectly clear and obvious", "Extremely long and detailed", "Simple and straightforward"] },
+    { word: "anticipate",   def: "To expect or predict something before it happens",     distractors: ["To forget something important", "To disagree strongly", "To misunderstand a situation"] },
+    { word: "benevolent",   def: "Kind, generous, and caring toward others",             distractors: ["Cruel and uncaring", "Shy and withdrawn", "Overly strict and harsh"] },
+    { word: "bias",         def: "A preference for one side that is unfair",             distractors: ["A perfectly fair judgment", "A scientific experiment", "A neutral observation"] },
+    { word: "candid",       def: "Truthful and straightforward; honest",                 distractors: ["Sneaky and dishonest", "Overly polite and formal", "Shy and timid"] },
+    { word: "circumstance", def: "A fact or condition connected with an event",          distractors: ["A type of mathematical problem", "A form of punishment", "A large building or structure"] },
+    { word: "collaborate",  def: "To work together with others toward a common goal",    distractors: ["To work entirely alone", "To compete aggressively", "To take credit for others' work"] },
+    { word: "comprehend",   def: "To understand something fully",                        distractors: ["To misread a situation", "To write down information", "To memorize without understanding"] },
+    { word: "concede",      def: "To admit that something is true or to give in",        distractors: ["To argue more loudly", "To prove someone wrong", "To completely ignore"] },
+    { word: "consequence",  def: "A result or effect of an action",                      distractors: ["A reason for doing something", "A written rule or law", "The beginning of a process"] },
+    { word: "contradict",   def: "To say or do the opposite of what was said before",    distractors: ["To agree with everything said", "To remain silent on purpose", "To explain in detail"] },
+    { word: "deduce",       def: "To reach a conclusion through reasoning",              distractors: ["To make a wild guess", "To repeat information from memory", "To give an emotional reaction"] },
+    { word: "diligent",     def: "Careful and persistent in working hard",               distractors: ["Lazy and unmotivated", "Reckless and careless", "Overly talkative"] },
+    { word: "eloquent",     def: "Able to express ideas clearly and persuasively",       distractors: ["Unable to speak properly", "Extremely shy in public", "Very loud and obnoxious"] },
+    { word: "empathy",      def: "The ability to understand and share others' feelings",  distractors: ["A lack of emotion toward others", "A strong dislike of people", "Feeling happy all the time"] },
+    { word: "emphasize",    def: "To give special importance to something",              distractors: ["To downplay or ignore", "To confuse the listener", "To erase completely"] },
+    { word: "evolve",       def: "To develop or change gradually over time",             distractors: ["To stay exactly the same", "To break apart suddenly", "To go backwards"] },
+    { word: "explicit",     def: "Stated clearly with no room for confusion",            distractors: ["Vague and hard to understand", "Hidden or secret", "Spoken very quietly"] },
+    { word: "fluctuate",    def: "To change frequently and irregularly",                 distractors: ["To remain perfectly constant", "To stop functioning", "To move in a straight line"] },
+    { word: "formidable",   def: "Inspiring fear or respect through being impressively powerful", distractors: ["Weak and easily defeated", "Friendly and approachable", "Small and insignificant"] },
+    { word: "frivolous",    def: "Not having a serious or useful purpose",               distractors: ["Extremely important and necessary", "Carefully planned", "Difficult and challenging"] },
+    { word: "gregarious",   def: "Enjoying the company of others; sociable",             distractors: ["Preferring to be alone", "Easily frightened", "Known for being rude"] },
+    { word: "hinder",       def: "To make it difficult for something to happen",         distractors: ["To help or assist", "To completely finish", "To carefully watch"] },
+    { word: "hypothesis",   def: "A proposed explanation used as a starting point for investigation", distractors: ["A proven scientific fact", "A final conclusion", "A personal opinion"] },
+    { word: "impartial",    def: "Treating all sides equally; not favoring one",         distractors: ["Strongly in favor of one side", "Completely uninformed", "Very emotional"] },
+    { word: "infer",        def: "To conclude from evidence rather than direct statement", distractors: ["To state something directly", "To memorize a fact", "To guess without any clues"] },
+    { word: "integrity",    def: "Having strong moral principles; honesty",              distractors: ["A tendency to be dishonest", "Physical strength", "A desire for fame"] },
+    { word: "justify",      def: "To show or prove that something is right or fair",     distractors: ["To show something is wrong", "To avoid explaining", "To repeat without reason"] },
+    { word: "keen",         def: "Having a sharp, enthusiastic interest in something",   distractors: ["Bored and uninterested", "Confused and puzzled", "Tired and sluggish"] },
+    { word: "meticulous",   def: "Very careful and precise about small details",         distractors: ["Careless and sloppy", "Fast and rushed", "Bold and risky"] },
+    { word: "naive",        def: "Lacking experience; too trusting or simple",           distractors: ["Experienced and worldly", "Clever and tricky", "Overly suspicious"] },
+    { word: "negotiate",    def: "To discuss and reach an agreement with others",        distractors: ["To refuse all discussion", "To demand without compromise", "To fight physically"] },
+    { word: "obscure",      def: "Not well known or hard to understand",                 distractors: ["Very famous and well known", "Completely transparent", "Simple and obvious"] },
+    { word: "perceive",     def: "To become aware of something through the senses",      distractors: ["To completely ignore something", "To create something new", "To describe in writing"] },
+    { word: "persevere",    def: "To continue despite difficulty or delay",              distractors: ["To give up when things get hard", "To rush carelessly", "To change direction constantly"] },
+    { word: "persuade",     def: "To cause someone to believe or do something through reasoning", distractors: ["To force someone physically", "To confuse someone on purpose", "To lie to someone"] },
+    { word: "pessimist",    def: "A person who always expects bad things to happen",     distractors: ["A person who always looks for the best", "A person who is neutral about everything", "A person who avoids making decisions"] },
+    { word: "plausible",    def: "Seeming reasonable or probable",                       distractors: ["Clearly impossible", "Definitely proven true", "Completely absurd"] },
+    { word: "profound",     def: "Very deep and meaningful",                             distractors: ["Shallow and unimportant", "Loud and dramatic", "Confusing and pointless"] },
+    { word: "reprimand",    def: "To express sharp disapproval of someone's behavior",  distractors: ["To praise enthusiastically", "To ignore bad behavior", "To reward someone"] },
+    { word: "resilient",    def: "Able to recover quickly from difficulties",            distractors: ["Easily broken or defeated", "Slow and inflexible", "Afraid of challenges"] },
+    { word: "scrutinize",   def: "To examine very carefully and critically",             distractors: ["To glance at briefly", "To destroy thoroughly", "To ignore completely"] },
+    { word: "serene",       def: "Calm, peaceful, and untroubled",                       distractors: ["Noisy and chaotic", "Extremely angry", "Excited and energetic"] },
+    { word: "skeptical",    def: "Having doubts; not easily convinced",                  distractors: ["Believing everything without question", "Completely confident", "Very enthusiastic"] },
+    { word: "spontaneous",  def: "Done without planning; acting on impulse",             distractors: ["Carefully planned in advance", "Very slow and methodical", "Required by rules"] },
+    { word: "tenacious",    def: "Very determined; not giving up easily",                distractors: ["Easily discouraged", "Gentle and flexible", "Careless and distracted"] },
+    { word: "transparent",  def: "Easy to see through; open and honest",                 distractors: ["Hidden and secretive", "Thick and impossible to see through", "Confusing and misleading"] },
+    { word: "trivial",      def: "Of little importance or seriousness",                  distractors: ["Extremely important", "Very difficult to solve", "Shocking and surprising"] },
+    { word: "unique",       def: "Being the only one of its kind",                       distractors: ["Exactly like everything else", "Old and outdated", "Common and ordinary"] },
+    { word: "vague",        def: "Not clearly expressed or explained",                   distractors: ["Very specific and detailed", "Loud and forceful", "Written down carefully"] },
+    { word: "versatile",    def: "Able to adapt to many different functions or tasks",   distractors: ["Only useful for one thing", "Difficult to use", "Old and out of date"] },
+    { word: "vivid",        def: "Producing clear and powerful images or memories",      distractors: ["Dull and forgettable", "Dark and gloomy", "Quiet and understated"] },
+    { word: "wary",         def: "Feeling cautious about possible danger",               distractors: ["Completely fearless", "Careless about risks", "Happy and carefree"] },
+    { word: "zealous",      def: "Showing great energy or enthusiasm in pursuit of something", distractors: ["Lazy and indifferent", "Uncertain and hesitant", "Calm and detached"] }
+  ];
+
+  var LETTERS = ['A', 'B', 'C', 'D'];
+
+  var quizWords = [];
+  var currentIndex = 0;
+  var score = 0;
+  var answers = [];
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function pickQuiz() {
+    var pool = shuffle(WORDS).slice(0, 10);
+    quizWords = pool.map(function(w) {
+      var choices = shuffle([w.def].concat(w.distractors));
+      return { word: w.word, def: w.def, choices: choices };
+    });
+  }
+
+  function showScreen(id) {
+    ['start-screen','question-screen','answer-screen','results-screen'].forEach(function(s) {
+      document.getElementById(s).classList.toggle('hidden', s !== id);
+    });
+  }
+
+  function startQuiz() {
+    currentIndex = 0;
+    score = 0;
+    answers = [];
+    pickQuiz();
+    showQuestion();
+    showScreen('question-screen');
+  }
+
+  function showQuestion() {
+    var q = quizWords[currentIndex];
+    var pct = (currentIndex / 10) * 100;
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('question-counter').textContent = 'Question ' + (currentIndex + 1) + ' of 10';
+    document.getElementById('score-display').textContent = 'Score: ' + score;
+    document.getElementById('word-display').textContent = q.word;
+
+    var choicesEl = document.getElementById('choices');
+    choicesEl.innerHTML = '';
+    q.choices.forEach(function(choice, i) {
+      var btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = '<span class="choice-letter">' + LETTERS[i] + '</span>' + choice;
+      btn.addEventListener('click', function() { handleAnswer(choice, q, choicesEl); });
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  function handleAnswer(chosen, q, choicesEl) {
+    var isCorrect = chosen === q.def;
+    if (isCorrect) score++;
+    answers.push({ word: q.word, def: q.def, chosen: chosen, correct: isCorrect });
+
+    // Highlight choices
+    var btns = choicesEl.querySelectorAll('.choice-btn');
+    btns.forEach(function(btn) {
+      btn.disabled = true;
+      var text = btn.textContent.slice(1).trim(); // remove letter
+      if (text === q.def) {
+        btn.classList.add('correct');
+        var letter = btn.querySelector('.choice-letter');
+        if (letter) letter.style.background = '#2ecc71';
+      } else if (text === chosen && !isCorrect) {
+        btn.classList.add('wrong');
+        var letter = btn.querySelector('.choice-letter');
+        if (letter) letter.style.background = '#e74c3c';
+      }
+    });
+
+    // Brief pause then show answer screen
+    setTimeout(function() { showAnswer(q, chosen, isCorrect); }, 600);
+  }
+
+  function showAnswer(q, chosen, isCorrect) {
+    document.getElementById('result-icon').textContent = isCorrect ? '&#127881;' : '&#128532;';
+    document.getElementById('result-icon').innerHTML = isCorrect ? '&#127881;' : '&#128532;';
+    var label = document.getElementById('result-label');
+    if (isCorrect) {
+      label.textContent = 'Correct!';
+      label.className = 'result-label correct-label';
+    } else {
+      label.textContent = 'Not quite!';
+      label.className = 'result-label wrong-label';
+    }
+    document.getElementById('answer-word').textContent = q.word;
+    document.getElementById('correct-def').textContent = q.def;
+
+    var userRow = document.getElementById('user-choice-row');
+    if (!isCorrect) {
+      userRow.innerHTML = 'Your answer: <em style="color:#e74c3c">' + chosen + '</em>';
+    } else {
+      userRow.innerHTML = '';
+    }
+
+    var nextBtn = document.getElementById('next-btn');
+    var isLast = currentIndex === 9;
+    nextBtn.textContent = isLast ? 'See Results &#127942;' : 'Next Question &#8594;';
+    showScreen('answer-screen');
+  }
+
+  function showResults() {
+    document.getElementById('final-score').textContent = score;
+    var msg, trophy;
+    if (score === 10)      { msg = "Perfect score! You're a vocab champion!"; trophy = '&#127942;'; }
+    else if (score >= 8)   { msg = "Excellent work! You really know your words!"; trophy = '&#11088;'; }
+    else if (score >= 6)   { msg = "Good job! Keep practicing to improve!"; trophy = '&#128077;'; }
+    else if (score >= 4)   { msg = "Nice try! Review the words and try again!"; trophy = '&#128218;'; }
+    else                   { msg = "Keep studying — you'll get better each time!"; trophy = '&#128170;'; }
+
+    document.getElementById('trophy-icon').innerHTML = trophy;
+    document.getElementById('results-message').textContent = msg;
+    document.getElementById('results-title').textContent = 'Quiz Complete!';
+
+    var breakdown = document.getElementById('results-breakdown');
+    breakdown.innerHTML = '';
+    answers.forEach(function(a) {
+      var row = document.createElement('div');
+      row.className = 'breakdown-row';
+      var icon = a.correct ? '&#9989;' : '&#10060;';
+      row.innerHTML = '<span class="breakdown-icon">' + icon + '</span>' +
+        '<span class="breakdown-word">' + a.word + '</span>' +
+        '<span class="breakdown-def">' + a.def + '</span>';
+      breakdown.appendChild(row);
+    });
+
+    showScreen('results-screen');
+  }
+
+  document.getElementById('start-btn').addEventListener('click', startQuiz);
+
+  document.getElementById('next-btn').addEventListener('click', function() {
+    currentIndex++;
+    if (currentIndex >= 10) {
+      showResults();
+    } else {
+      showScreen('question-screen');
+      showQuestion();
+    }
+  });
+
+  document.getElementById('restart-btn').addEventListener('click', startQuiz);
+})();
+</script>

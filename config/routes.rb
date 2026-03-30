@@ -10,6 +10,8 @@ SampleApp::Application.routes.draw do
 
   match '/contact', to: 'static_pages#contact'
 
+  match '/vocab-quiz', to: 'vocab_quiz#index'
+
   match '/signup', to: 'users#new'
 
   match '/signin', to: 'sessions#new'
